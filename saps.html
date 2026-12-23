@@ -27,7 +27,9 @@
         <a href="saps.html" class="cta-saps active">SAPS</a>
         <a href="pia.html" class="cta-pia">PIA</a>
         <a href="manzies.html" class="cta-manzies">Manzies</a>
-        <a href="guide-godown-rent.html">Guides</a>
+        <a href="guides.html">Guides</a>
+        <a href="guides.html">All Guides</a>
+        <a href="tariff-updates.html">Tariff Update Log</a>
         <a href="about.html">About</a>
         <a href="contact.html">Contact</a>
         <a class="cta" href="saps.html">Calculate Now</a>
@@ -98,7 +100,7 @@
 
     <section class="card form-card">
       <h2 style="font-family:var(--font-display); font-size:16px; letter-spacing:.02em; margin-bottom:4px;">Shipment details</h2>
-      <p style="font-size:12.5px; color:var(--ink-500); margin-bottom:20px;">SAPS charges effective from 15 May 2026</p>
+      <p style="font-size:12.5px; color:var(--ink-500); margin-bottom:20px;">SAPS charges effective from 23 October 2026</p>
 
       <div class="field">
         <label>Airline</label>
@@ -132,11 +134,11 @@
       <div class="field" id="doConsoleField">
         <label style="display:flex; align-items:center; gap:8px; cursor:pointer; text-transform:none; letter-spacing:0; margin-bottom:10px;">
           <input type="checkbox" id="doToggle" style="width:16px; height:16px;">
-          Include D/O Fees (Rs. 8,490)
+          Include D/O Fees (Rs. 12,564, tax included)
         </label>
         <label style="display:flex; align-items:center; gap:8px; cursor:pointer; text-transform:none; letter-spacing:0;">
           <input type="checkbox" id="consoleToggle" style="width:16px; height:16px;">
-          Include D/Console Charges (Rs. 5,860)
+          Include D/Console Charges (Rs. 6,795)
         </label>
       </div>
     </section>
@@ -214,27 +216,39 @@ const TAX_RATE = 0.15;
 const CATEGORIES = {
   general: {
     label: "General Cargo", rateNote: "Free upto 3 days", offset: 3, weightCutoff: 50,
-    flatTiers: [{maxDays:5,rate:1016},{maxDays:10,rate:1527},{maxDays:Infinity,rate:1778}],
-    perKgTiers: [{maxDays:5,rate:31},{maxDays:10,rate:56},{maxDays:Infinity,rate:76}],
-    handling: [{maxWeight:50,rate:3551},{maxWeight:100,rate:4563},{maxWeight:200,rate:6084},{maxWeight:Infinity,perKg:52}]
+    flatTiers: [{maxDays:5,rate:1168},{maxDays:10,rate:1756},{maxDays:Infinity,rate:2045}],
+    perKgTiers: [{maxDays:5,rate:36},{maxDays:10,rate:64},{maxDays:Infinity,rate:87}],
+    handling: [{maxWeight:50,rate:4084},{maxWeight:100,rate:5247},{maxWeight:200,rate:6997},{maxWeight:Infinity,perKg:60}]
   },
   dg: {
     label: "Special Cargo (Dangerous Goods)", rateNote: "Chargeable from day 1", offset: 0, weightCutoff: 50,
-    flatTiers: [{maxDays:2,rate:2059},{maxDays:Infinity,rate:2575}],
-    perKgTiers: [{maxDays:2,rate:56},{maxDays:Infinity,rate:107}],
-    handling: [{maxWeight:50,rate:3770},{maxWeight:200,rate:4842},{maxWeight:Infinity,perKg:54}]
+    flatTiers: [{maxDays:2,rate:2368},{maxDays:Infinity,rate:2961}],
+    perKgTiers: [{maxDays:2,rate:64},{maxDays:Infinity,rate:123}],
+    handling: [{maxWeight:50,rate:4336},{maxWeight:200,rate:5568},{maxWeight:Infinity,perKg:62}]
   },
   coldstorage: {
     label: "Special Cargo (Cold Storage)", rateNote: "Chargeable from day 1", offset: 0, weightCutoff: 50,
-    flatTiers: [{maxDays:2,rate:2108},{maxDays:Infinity,rate:2639}],
-    perKgTiers: [{maxDays:2,rate:57},{maxDays:Infinity,rate:111}],
-    handling: [{maxWeight:50,rate:3766},{maxWeight:200,rate:5056},{maxWeight:Infinity,perKg:56}]
+    flatTiers: [{maxDays:2,rate:2424},{maxDays:Infinity,rate:3035}],
+    perKgTiers: [{maxDays:2,rate:66},{maxDays:Infinity,rate:128}],
+    handling: [{maxWeight:50,rate:4331},{maxWeight:200,rate:5814},{maxWeight:Infinity,perKg:64}]
+  },
+  valuable: {
+    label: "Vulnerable / Valuable and Declared Cargo", rateNote: "Chargeable from day 1", offset: 0, weightCutoff: 50,
+    flatTiers: [{maxDays:3,rate:4946},{maxDays:Infinity,rate:6185}],
+    perKgTiers: [{maxDays:3,rate:128},{maxDays:Infinity,rate:248}],
+    handling: [{maxWeight:50,rate:6184},{maxWeight:200,rate:7421},{maxWeight:Infinity,perKg:107}]
+  },
+  detained: {
+    label: "Detained Cargo by Customs", rateNote: "Handling charges not published", offset: 0, weightCutoff: 50,
+    flatTiers: [{maxDays:5,rate:2533},{maxDays:10,rate:3042},{maxDays:Infinity,rate:3551}],
+    perKgTiers: [{maxDays:5,rate:76},{maxDays:10,rate:87},{maxDays:Infinity,rate:106}],
+    handling: null
   }
 };
 
-const DOC_CHARGE = { label: "Documentation charge", value: 842 };
-const DO_FEE = { label: "D/O Fees", value: 8490 };
-const CONSOLE_CHARGE = { label: "D/Console Charges", value: 5860 };
+const DOC_CHARGE = { label: "Documentation charge", value: 980 };
+const DO_FEE = { label: "D/O Fees (incl. 15% tax)", value: 12564 };
+const CONSOLE_CHARGE = { label: "D/Console Charges", value: 6795 };
 
 const AIRLINES = {
   shaheen: { label: "Shaheen", doDefault: true, consoleDefault: true },
@@ -311,6 +325,7 @@ weightInput.addEventListener("input", recalc);
 function round(x){ return Math.round(x); }
 
 function calcHandling(handlingTiers, weight){
+  if (!handlingTiers) return null;
   const tier = handlingTiers.find(t => weight <= t.maxWeight);
   return round(tier.perKg ? tier.perKg * weight : tier.rate);
 }
@@ -320,7 +335,9 @@ function calc(catKey, weight, days, includeDO, includeConsole){
   weight = Math.max(0, weight || 0);
   days = Math.max(1, days || 1);
 
-  const handling = calcHandling(cat.handling, weight);
+  const handlingRaw = calcHandling(cat.handling, weight);
+  const handlingTBC = handlingRaw === null;
+  const handling = handlingTBC ? 0 : handlingRaw;
 
   const activeDays = Math.max(days - cat.offset, 0);
   const tiers = weight <= cat.weightCutoff ? cat.flatTiers : cat.perKgTiers;
@@ -328,14 +345,14 @@ function calc(catKey, weight, days, includeDO, includeConsole){
   let demurrage = weight <= cat.weightCutoff ? tier.rate * activeDays : tier.rate * activeDays * weight;
   demurrage = round(demurrage);
 
-  let fixedTotal = DOC_CHARGE.value;
-  if (includeDO) fixedTotal += DO_FEE.value;
-  if (includeConsole) fixedTotal += CONSOLE_CHARGE.value;
+  // D/O fee (Rs. 12,564) already includes 15% tax, so tax is charged only on the other items
+  let taxable = DOC_CHARGE.value + handling + demurrage;
+  if (includeConsole) taxable += CONSOLE_CHARGE.value;
 
-  const subtotal = fixedTotal + handling + demurrage;
-  const tax = round(subtotal * TAX_RATE);
+  const subtotal = taxable + (includeDO ? DO_FEE.value : 0);
+  const tax = round(taxable * TAX_RATE);
   const total = subtotal + tax;
-  return { handling, demurrage, subtotal, tax, total };
+  return { handling, demurrage, subtotal, tax, total, handlingTBC };
 }
 
 function fmtRs(n){ return "Rs. " + Math.round(n).toLocaleString("en-PK"); }
@@ -387,6 +404,9 @@ function recalc(){
   document.getElementById("catNameOut").textContent = cat.label;
   buildStrip(days, cat);
 
+  const handlingCell = result.handlingTBC
+    ? `<span style="display:inline-block;font-family:var(--font-mono);font-size:10px;padding:2px 6px;border-radius:4px;background:#FBEAEA;color:var(--red);letter-spacing:.03em;">Not published — confirm with warehouse</span>`
+    : fmtRs(result.handling);
   const freeNote = cat.offset > 0 ? `<small>First ${cat.offset} days free</small>` : "";
   const doRow = doToggle.checked
     ? `<div class="row"><div class="rlabel">${DO_FEE.label}</div><div class="ramt">${fmtRs(DO_FEE.value)}</div></div>` : "";
@@ -396,10 +416,10 @@ function recalc(){
     <div class="row"><div class="rlabel">${DOC_CHARGE.label}</div><div class="ramt">${fmtRs(DOC_CHARGE.value)}</div></div>
     ${doRow}
     ${consoleRow}
-    <div class="row"><div class="rlabel">Handling charges<small>Based on ${weight} kg</small></div><div class="ramt">${fmtRs(result.handling)}</div></div>
+    <div class="row"><div class="rlabel">Handling charges<small>Based on ${weight} kg</small></div><div class="ramt">${handlingCell}</div></div>
     <div class="row"><div class="rlabel">Godown rent / demurrage${freeNote}</div><div class="ramt">${fmtRs(result.demurrage)}</div></div>
     <div class="row subtotal"><div class="rlabel">Subtotal</div><div class="ramt">${fmtRs(result.subtotal)}</div></div>
-    <div class="row tax"><div class="rlabel">Sales tax @ 15%</div><div class="ramt">${fmtRs(result.tax)}</div></div>
+    <div class="row tax"><div class="rlabel">Sales tax @ 15%${doToggle.checked ? "<small>D/O fee already includes tax</small>" : ""}</div><div class="ramt">${fmtRs(result.tax)}</div></div>
     <div class="row total-row"><div class="rlabel">Total payable</div><div class="ramt">${fmtRs(result.total)}</div></div>
   `;
 }
